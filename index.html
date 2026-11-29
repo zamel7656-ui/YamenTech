@@ -119,6 +119,13 @@
     <p class="sub" data-ar="صفحة تقنية مصرية، هدفها تبسيط التكنولوجيا وشرح كل جديد فيها — من غير تعقيد ومن غير مصطلحات صعبة. بنتكلم عن الموبايلات والكمبيوتر وكروت الشاشة والراوتر والذكاء الاصطناعي، وبنبني برامج وتطبيقات عملية تخدمك كل يوم." data-en="An Egyptian tech page that simplifies technology and explains everything new about it — no complications, no hard jargon. We cover mobiles, computers, graphics cards, routers and artificial intelligence, and we build practical apps that serve you every day.">صفحة تقنية مصرية، هدفها تبسيط التكنولوجيا وشرح كل جديد فيها — من غير تعقيد ومن غير مصطلحات صعبة. بنتكلم عن الموبايلات والكمبيوتر وكروت الشاشة والراوتر والذكاء الاصطناعي، وبنبني برامج وتطبيقات عملية تخدمك كل يوم.</p>
   </section>
 
+  <section id="posts">
+    <h2 data-ar="أحدث المنشورات" data-en="Latest Posts">أحدث المنشورات</h2>
+    <p class="sub" data-ar="كل منشور بينزل على صفحة فيسبوك بيظهر هنا تلقائياً." data-en="Every post published on our Facebook page appears here automatically.">كل منشور بينزل على صفحة فيسبوك بيظهر هنا تلقائياً.</p>
+    <div id="posts-list" class="grid"></div>
+    <p id="posts-empty" class="sub" style="display:none" data-ar="لا توجد منشورات بعد." data-en="No posts yet.">لا توجد منشورات بعد.</p>
+  </section>
+
   <section id="programs">
     <h2 data-ar="برامجنا" data-en="Our Apps">برامجنا</h2>
     <p class="sub" data-ar="تطبيقات وبرامج من تطوير Yamen Tech — للتفعيل والاستفسار تواصل معنا على واتساب." data-en="Apps and programs developed by Yamen Tech — contact us on WhatsApp for activation and questions.">تطبيقات وبرامج من تطوير Yamen Tech — للتفعيل والاستفسار تواصل معنا على واتساب.</p>
@@ -200,6 +207,33 @@
       el.textContent = el.getAttribute(lang === 'ar' ? 'data-ar' : 'data-en');
     });
   });
+})();
+</script>
+<script>
+(function(){
+  var list = document.getElementById('posts-list');
+  var empty = document.getElementById('posts-empty');
+  if (!list) return;
+  fetch('posts.json', {cache: 'no-store'}).then(function(r){ return r.json(); }).then(function(data){
+    var posts = (data && data.posts) || [];
+    if (!posts.length) { empty.style.display = 'block'; return; }
+    posts.slice(0, 12).forEach(function(p){
+      var card = document.createElement('article');
+      card.className = 'card';
+      var h = document.createElement('h3'); h.textContent = p.title || '';
+      var d = document.createElement('p'); d.style.cssText = 'color:#38E1FF;font-size:13px;margin-bottom:6px';
+      d.textContent = p.date || '';
+      var s = document.createElement('p'); s.textContent = p.summary || '';
+      card.appendChild(h); card.appendChild(d); card.appendChild(s);
+      if (p.url) {
+        var a = document.createElement('a');
+        a.href = p.url; a.target = '_blank'; a.rel = 'noopener';
+        a.className = 'tag'; a.textContent = 'شاهد على فيسبوك ←';
+        card.appendChild(a);
+      }
+      list.appendChild(card);
+    });
+  }).catch(function(){ empty.style.display = 'block'; });
 })();
 </script>
 </body>
